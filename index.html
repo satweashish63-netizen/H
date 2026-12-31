@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Love!</title>
+    <style>
+        /* --- PRO-THEME & MOBILE OPTIMIZATION --- */
+        :root {
+            --bg-deep: #12030a;
+            --pink-main: #ff3366;
+            --pink-light: #ff6699;
+            --pink-glow: rgba(255, 51, 102, 0.6);
+            --text-light: #fff0f5;
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-light);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- TAP TO OPEN SCREEN --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #2d0a1b, #12030a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            cursor: pointer;
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+        }
+
+        .envelope {
+            text-align: center;
+            animation: floatUpDown 2s infinite ease-in-out;
+        }
+
+        .envelope h2 {
+            color: var(--pink-light);
+            font-size: 2.2rem;
+            text-shadow: 0 0 20px var(--pink-glow);
+        }
+
+        .tap-text {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: #ffccd5;
+            animation: pulseText 1.5s infinite;
+        }
+
+        /* --- SCROLL REVEAL --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- HERO & COUNTDOWN --- */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        #hero {
+            background: radial-gradient(circle at top, #3a0d22 0%, var(--bg-deep) 80%);
+            text-align: center;
+        }
+
+        .glowing-text {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--pink-light), #fff, var(--pink-main));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            animation: shimmer 3s infinite linear;
+            background-size: 200% auto;
+        }
+
+        /* Countdown Timer */
+        #countdown-container {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .time-box {
+            background: rgba(255, 51, 102, 0.1);
+            border: 1px solid var(--pink-glow);
+            padding: 10px 15px;
+            border-radius: 10px;
+            min-width: 70px;
+            backdrop-filter: blur(5px);
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        .time-box p { font-size: 0.8rem; color: var(--pink-light); text-transform: uppercase; }
+
+        /* --- BUBBLE SECTION --- */
+        #memories { overflow: hidden; }
+        #bubble-container {
+            position: absolute; width: 100%; height: 100%;
+            top: 0; left: 0; pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute; bottom: -100px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 102, 153, 0.9), rgba(255, 51, 102, 0.3));
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.6), 0 0 20px var(--pink-glow);
+            backdrop-filter: blur(5px);
+            pointer-events: auto;
+            cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            animation: floatBubble linear infinite;
+        }
+
+        .bubble::after { content: 'Pop Me ✨'; font-size: 0.85rem; color: white; font-weight: bold; }
+        .bubble.burst { animation: popEffect 0.3s forwards !important; }
+
+        /* --- POLAROID MODAL --- */
+        #modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: all 0.4s ease;
+        }
+        #modal.open { opacity: 1; visibility: visible; }
+
+        .polaroid {
+            background: #fff;
+            padding: 15px 15px 30px 15px;
+            border-radius: 5px;
+            text-align: center;
+            max-width: 85%;
+            box-shadow: 0 10px 40px rgba(255, 51, 102, 0.4);
+            transform: scale(0.8) rotate(-3deg);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #modal.open .polaroid { transform: scale(1) rotate(2deg); }
+
+        .polaroid img {
+            width: 100%;
+            max-height: 50vh;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+
+        .marathi-quote {
+            font-size: 1.4rem;
+            color: #333; 
+            margin-top: 15px;
+            font-weight: bold;
+            font-family: serif;
+        }
+
+        .close-btn {
+            position: absolute; top: 20px; right: 20px;
+            background: var(--pink-main); color: white;
+            border: none; width: 40px; height: 40px;
+            border-radius: 50%; font-size: 1.5rem;
+            box-shadow: 0 0 15px var(--pink-glow);
+        }
+
+        /* --- UPGRADED LETTER SECTION --- */
+        #letter {
+            background: radial-gradient(circle at bottom, #3a0d22 0%, var(--bg-deep) 100%);
+        }
+
+        .letter-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 102, 153, 0.4);
+            padding: 45px 30px;
+            border-radius: 25px;
+            max-width: 95%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(255, 51, 102, 0.15), inset 0 0 20px rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .letter-card::before {
+            content: '✨'; position: absolute; top: 15px; left: 20px; font-size: 2rem; opacity: 0.6; animation: pulseText 2s infinite;
+        }
+        .letter-card::after {
+            content: '🦋'; position: absolute; bottom: 15px; right: 20px; font-size: 2rem; opacity: 0.6; animation: floatUpDown 3s infinite;
+        }
+
+        .letter-card h2 {
+            font-size: 2.2rem;
+            color: var(--pink-light);
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px var(--pink-glow);
+        }
+
+        .letter-card p {
+            font-size: 1.15rem; 
+            line-height: 1.9; 
+            margin-bottom: 20px; 
+            color: #ffe6eb;
+            font-style: italic;
+        }
+
+        .sign-off {
+            margin-top: 35px; 
+            font-size: 1.5rem; 
+            color: var(--pink-main); 
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px var(--pink-glow);
+        }
+
+        .reaction-symbols {
+            font-size: 1.8rem;
+            margin-top: 10px;
+            display: block;
+            animation: pulseText 2s infinite;
+        }
+
+        /* Confetti particles */
+        .mini-confetti {
+            position: absolute; width: 8px; height: 8px;
+            pointer-events: none; z-index: 10001;
+        }
+
+        /* Keyframes */
+        @keyframes floatUpDown { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(-15px);} }
+        @keyframes pulseText { 0%, 100% {opacity: 0.6;} 50% {opacity: 1;} }
+        @keyframes shimmer { 0% {background-position: -200% center;} 100% {background-position: 200% center;} }
+        @keyframes floatBubble { 0% { transform: translateY(0) scale(1); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-120vh) scale(1.1); opacity: 0; } }
+        @keyframes popEffect { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; filter: blur(5px); } 100% { transform: scale(0); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO FILE: Vocaroo Direct Link applied here -->
+    <audio id="bg-music" loop>
+        <source src="https://media.vocaroo.com/mp3/1gJ28Y2VwzyZ" type="audio/mpeg">
+    </audio>
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome-screen" onclick="startExperience()">
+        <div class="envelope">
+            <h2>💖 A Surprise For You 💖</h2>
+            <p class="tap-text">Tap anywhere to open</p>
+        </div>
+    </div>
+
+    <!-- HERO & LIVE COUNTDOWN -->
+    <section id="hero">
+        <h1 class="glowing-text reveal">Happy Birthday,<br>My Princess!</h1>
+        
+        <div id="countdown-container" class="reveal">
+            <div class="time-box"><span id="days">00</span><p>Days</p></div>
+            <div class="time-box"><span id="hours">00</span><p>Hours</p></div>
+            <div class="time-box"><span id="mins">00</span><p>Mins</p></div>
+            <div class="time-box"><span id="secs">00</span><p>Secs</p></div>
+        </div>
+        <h2 id="bday-message" style="display:none; color: var(--pink-main); margin-top:20px; font-size:2rem; text-shadow: 0 0 15px var(--pink-glow);">IT'S YOUR SPECIAL DAY! 🎂</h2>
+    </section>
+
+    <!-- BUBBLES -->
+    <section id="memories">
+        <h2 class="reveal" style="color: var(--pink-main); font-size: 2.2rem; margin-bottom: 15px; z-index: 10;">Our Memories</h2>
+        <p class="reveal" style="color: #ffb3c6; z-index: 10;">Pop the glowing bubbles...</p>
+        <div id="bubble-container"></div>
+    </section>
+
+    <!-- UPGRADED LETTER SECTION -->
+    <section id="letter">
+        <div class="letter-card reveal">
+            <h2>To My Beautiful Princess,</h2>
+            <p>From the moment you stepped into my life, everything changed. You brought color to my dull days and gave my heart a reason to smile every single morning.</p>
+            <p>Today is your special day, but honestly, I feel like the lucky one because I get to celebrate the most amazing person in the world. Your laugh is my favorite sound, and your happiness is my biggest priority.</p>
+            <p>I may not always find the perfect words to say it, so I built this little digital space just for you. Every photo, every quote, and every little detail is a reminder of how much you mean to me.</p>
+            <p>May this year bring you endless joy, success, and all the love you deserve. No matter where life takes us, I promise to always hold your hand and stand by your side.</p>
+            
+            <div class="sign-off">
+                Forever yours,<br>Ashish
+                <span class="reaction-symbols">🥺 ❤️ ✨ 🌸 🦋</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- POLAROID MODAL -->
+    <div id="modal">
+        <button class="close-btn" onclick="closeModal()">×</button>
+        <div class="polaroid">
+            <img id="modal-img" src="" alt="Memory">
+            <p id="modal-quote" class="marathi-quote"></p>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        // ALL 7 PHOTOS ARE SUCCESSFULLY LOADED HERE
+        const memories = [
+            { img: 'https://cdn.postimage.me/2026/07/20/1000036193.jpg', quote: 'तुझ्या हसण्यातच माझं संपूर्ण जग सामावलेलं आहे. ❤️' },
+            { img: 'https://cdn.postimage.me/2026/07/20/1000036200.jpg', quote: 'माझ्या आयुष्यातील सर्वात सुंदर आणि अनमोल भेट म्हणजे तू. ✨' },
+            { img: 'https://cdn.postimage.me/2026/07/20/1000036192.jpg', quote: 'तुझी साथ म्हणजे माझ्या आयुष्यातील सर्वात सुंदर प्रवास आहे. 💖' },
+            { img: 'https://cdn.postimage.me/2026/07/20/1000036202.jpg', quote: 'तू सोबत असलीस की प्रत्येक क्षण खास वाटतो. 🎂' },
+            { img: 'https://cdn.postimage.me/2026/07/20/1000036195.jpg', quote: 'माझ्या प्रत्येक श्वासात फक्त तुझंच नाव आहे. 💕' },
+            { img: 'https://cdn.postimage.me/2026/07/20/1000035140.jpg', quote: 'तुझ्या प्रेमाने माझं आयुष्य खऱ्या अर्थाने सुंदर बनवलं आहे. 🌸' },
+            { img: 'https://cdn.postimage.me/2026/07/20/1000035141.jpg', quote: 'माझी प्रत्येक सकाळ आणि संध्याकाळ फक्त तुझ्याच विचारांनी सजलेली असते. 🥰' }
+        ];
+
+        // START EXPERIENCE & PLAY MUSIC
+        function startExperience() {
+            const screen = document.getElementById('welcome-screen');
+            const music = document.getElementById('bg-music');
+            
+            // Play music
+            music.play().catch(e => console.log("Audio play prevented by browser"));
+
+            // Animate out
+            screen.style.transform = 'scale(1.2)';
+            screen.style.opacity = '0';
+            setTimeout(() => { screen.style.display = 'none'; }, 1000);
+        }
+
+        // LIVE COUNTDOWN LOGIC
+        function updateCountdown() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            let bday = new Date(`July 23, ${currentYear} 00:00:00`);
+            
+            if (now.getTime() > bday.getTime() + 86400000) { 
+                bday = new Date(`July 23, ${currentYear + 1} 00:00:00`);
+            }
+
+            const diff = bday - now;
+
+            if (diff > 0 && diff < 86400000 && now.getDate() === 23 && now.getMonth() === 6) {
+                document.getElementById('countdown-container').style.display = 'none';
+                document.getElementById('bday-message').style.display = 'block';
+            } else {
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const m = Math.floor((diff / 1000 / 60) % 60);
+                const s = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('days').innerText = d < 10 ? '0'+d : d;
+                document.getElementById('hours').innerText = h < 10 ? '0'+h : h;
+                document.getElementById('mins').innerText = m < 10 ? '0'+m : m;
+                document.getElementById('secs').innerText = s < 10 ? '0'+s : s;
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // SCROLL REVEAL
+        window.addEventListener('scroll', () => {
+            document.querySelectorAll('.reveal').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight - 50) {
+                    el.classList.add('active');
+                }
+            });
+        });
+        setTimeout(() => window.dispatchEvent(new Event('scroll')), 1100);
+
+        // BUBBLES & POLAROID MODAL
+        const container = document.getElementById('bubble-container');
+        let memoryIndex = 0;
+
+        function spawnBubble() {
+            if (!container) return;
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            const size = Math.random() * 40 + 80; 
+            bubble.style.width = `${size}px`; bubble.style.height = `${size}px`;
+            bubble.style.left = `${Math.random() * 75 + 10}%`; 
+            bubble.style.animationDuration = `${Math.random() * 5 + 7}s`;
+
+            bubble.addEventListener('touchstart', popHandler, {passive: true});
+            bubble.addEventListener('click', popHandler);
+            
+            function popHandler(e) {
+                if(bubble.classList.contains('burst')) return;
+                bubble.classList.add('burst');
+                createConfetti(e.clientX || e.touches[0].clientX, e.clientY || e.touches[0].clientY);
+                setTimeout(() => { openModal(); bubble.remove(); }, 250);
+            }
+
+            container.appendChild(bubble);
+            setTimeout(() => { if(container.contains(bubble)) bubble.remove(); }, 12000);
+        }
+        setInterval(spawnBubble, 1800);
+
+        const modal = document.getElementById('modal');
+        function openModal() {
+            const data = memories[memoryIndex];
+            document.getElementById('modal-img').src = data.img;
+            document.getElementById('modal-quote').innerText = data.quote;
+            modal.classList.add('open');
+            memoryIndex = (memoryIndex + 1) % memories.length;
+        }
+        function closeModal() { modal.classList.remove('open'); }
+
+        // MINI CONFETTI FUNCTION
+        function createConfetti(x, y) {
+            const colors = ['#ff3366', '#ff6699', '#ffffff', '#ffd1dc'];
+            for (let i = 0; i < 15; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('mini-confetti');
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.left = x + 'px';
+                conf.style.top = y + 'px';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 50 + 20;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 30; 
+                
+                conf.animate([
+                    { transform: `translate(0,0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty}px) rotate(${Math.random()*360}deg)`, opacity: 0 }
+                ], { duration: 600, easing: 'ease-out' });
+                
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 600);
+            }
+        }
+    </script>
+</body>
+</html>
